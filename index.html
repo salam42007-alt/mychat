@@ -353,15 +353,20 @@ async function loadMessages() {
 // ── ريل تايم ──
 function subscribeRealtime() {
   supabase
-    .channel('public-chat')
+    .channel('any_name_here') // اتركها كما هي أو غيرها
     .on('postgres_changes', {
-      event: 'INSERT', schema: 'public', table: 'messages'
+      event: 'INSERT', 
+      schema: 'public', 
+      table: 'messages' 
     }, payload => {
+      // هذا الجزء هو المسؤول عن إظهار الرسالة فوراً
       document.getElementById('empty-state')?.remove();
       appendMessage(payload.new);
       scrollBottom();
     })
-    .subscribe();
+    .subscribe((status) => {
+      console.log("حالة الاشتراك:", status); // سيظهر لك في الـ Console كلمة SUBSCRIBED إذا نجح
+    });
 }
 
 // ── إرسال ──
