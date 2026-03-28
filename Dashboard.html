@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>💀 SKULL — لوحة التحكم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Noto+Kufi+Arabic:wght@300;400;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:      #0a0a0c;
+    --surface: #111116;
+    --card:    #16161e;
+    --border:  #2a2a3a;
+    --accent:  #c8a96e;
+    --accent2: #7b5ea7;
+    --text:    #e8e6e0;
+    --muted:   #6b6880;
+    --green:   #4caf72;
+    --danger:  #e05555;
+    --glow:    rgba(200,169,110,0.12);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Kufi Arabic', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── topbar ── */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.4);
+  }
+
+  .logo {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--accent);
+    font-size: 16px; letter-spacing: 3px;
+    text-shadow: 0 0 20px var(--glow);
+  }
+
+  .topbar-right {
+    display: flex; align-items: center; gap: 20px;
+  }
+
+  .status-pill {
+    display: flex; align-items: center; gap: 6px;
+    padding: 5px 12px;
+    background: rgba(76,175,114,0.1);
+    border: 1px solid rgba(76,175,114,0.3);
+    border-radius: 20px;
+    font-size: 12px; color: var(--green);
+    font-family: 'Share Tech Mono', monospace;
+  }
+  .status-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1; } 50% { opacity:0.3; }
+  }
+
+  .refresh-btn {
+    padding: 6px 14px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted); font-size: 12px;
+    font-family: 'Share Tech Mono', monospace;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .refresh-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── layout ── */
+  .layout {
+    position: relative; z-index: 1;
+    max-width: 1200px; margin: 0 auto;
+    padding: 32px 24px;
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 24px;
+  }
+
+  @media (max-width: 768px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  /* ── stat cards ── */
+  .stats-row {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 4px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    position: relative; overflow: hidden;
+  }
+  .stat-card::after {
+    content: '';
+    position: absolute; top: 0; right: 0;
+    width: 60px; height: 60px;
+    background: var(--glow);
+    border-radius: 0 12px 0 100%;
+  }
+  .stat-label {
+    font-size: 11px; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 1px; margin-bottom: 8px;
+    font-family: 'Share Tech Mono', monospace;
+  }
+  .stat-value {
+    font-size: 28px; font-weight: 600; color: var(--accent);
+    font-family: 'Share Tech Mono', monospace;
+    line-height: 1;
+  }
+  .stat-sub {
+    font-size: 11px; color: var(--muted); margin-top: 6px;
+  }
+
+  /* ── messages table ── */
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .panel-title {
+    font-size: 13px; font-weight: 600;
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    letter-spacing: 1px;
+  }
+  .panel-badge {
+    font-size: 11px; padding: 3px 10px;
+    background: rgba(200,169,110,0.1);
+    border: 1px solid rgba(200,169,110,0.3);
+    border-radius: 20px; color: var(--accent);
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  /* filter bar */
+  .filter-bar {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; gap: 10px; align-items: center;
+  }
+
+  .filter-input {
+    flex: 1; padding: 8px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text); font-size: 13px;
+    font-family: 'Noto Kufi Arabic', sans-serif;
+    outline: none; transition: border 0.2s;
+  }
+  .filter-input:focus { border-color: var(--accent); }
+
+  /* table */
+  .msg-table {
+    width: 100%; border-collapse: collapse;
+  }
+  .msg-table th {
+    text-align: right;
+    padding: 10px 16px;
+    font-size: 11px; color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+    letter-spacing: 1px; text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky; top: 60px;
+  }
+  .msg-table td {
+    padding: 12px 16px;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(42,42,58,0.5);
+    vertical-align: top;
+  }
+  .msg-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .msg-table tr:last-child td { border-bottom: none; }
+
+  .td-user {
+    color: var(--accent);
+    font-weight: 600; white-space: nowrap;
+    font-size: 13px;
+  }
+  .td-content { color: var(--text); line-height: 1.5; }
+  .td-time {
+    color: var(--muted); white-space: nowrap;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+  }
+
+  .table-wrap {
+    max-height: 550px; overflow-y: auto;
+  }
+  .table-wrap::-webkit-scrollbar { width: 4px; }
+  .table-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* ── sidebar ── */
+  .sidebar { display: flex; flex-direction: column; gap: 20px; }
+
+  /* users list */
+  .user-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    transition: background 0.15s;
+  }
+  .user-item:hover { background: rgba(255,255,255,0.03); }
+  .user-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: var(--accent); flex-shrink: 0;
+    font-family: 'Share Tech Mono', monospace;
+  }
+  .user-name { font-size: 13px; flex: 1; }
+  .user-count {
+    font-size: 11px; color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  /* loader */
+  .loader {
+    display: flex; align-items: center; justify-content: center;
+    padding: 60px; color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px; gap: 10px;
+  }
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* realtime badge */
+  .rt-badge {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; color: var(--green);
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  /* empty */
+  .empty-row td {
+    text-align: center; color: var(--muted);
+    padding: 40px; font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<!-- topbar -->
+<div class="topbar">
+  <div class="logo">💀 SKULL — DASHBOARD</div>
+  <div class="topbar-right">
+    <div class="rt-badge">
+      <div class="status-dot"></div>
+      LIVE
+    </div>
+    <div class="status-pill">
+      <div class="status-dot"></div>
+      <span id="status-text">متصل</span>
+    </div>
+    <button class="refresh-btn" onclick="loadAll()">↻ تحديث</button>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">إجمالي الرسائل</div>
+      <div class="stat-value" id="stat-total">—</div>
+      <div class="stat-sub">منذ البداية</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">اليوم</div>
+      <div class="stat-value" id="stat-today">—</div>
+      <div class="stat-sub">آخر 24 ساعة</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">المستخدمون</div>
+      <div class="stat-value" id="stat-users">—</div>
+      <div class="stat-sub">مرسلين فريدين</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">آخر رسالة</div>
+      <div class="stat-value" id="stat-last" style="font-size:16px;margin-top:4px">—</div>
+      <div class="stat-sub" id="stat-last-by">—</div>
+    </div>
+  </div>
+
+  <!-- messages panel -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">📨 الرسائل</div>
+      <div class="panel-badge" id="msg-count">0</div>
+    </div>
+    <div class="filter-bar">
+      <input class="filter-input" type="text" id="filter-input"
+             placeholder="ابحث باسم أو نص..." oninput="filterMessages()"/>
+    </div>
+    <div class="table-wrap">
+      <table class="msg-table">
+        <thead>
+          <tr>
+            <th>المستخدم</th>
+            <th>الرسالة</th>
+            <th>الوقت</th>
+          </tr>
+        </thead>
+        <tbody id="msg-tbody">
+          <tr><td colspan="3"><div class="loader"><div class="spinner"></div> جاري التحميل...</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- sidebar -->
+  <div class="sidebar">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">👥 أكثر المرسلين</div>
+      </div>
+      <div id="users-list" style="padding:8px"></div>
+    </div>
+  </div>
+
+</div>
+
+<script type="module">
+import { supabase } from './supabase.js';
+
+let allMessages = [];
+
+// ── تحميل كل شيء ──
+window.loadAll = async function() {
+  await Promise.all([loadMessages(), loadStats()]);
+};
+
+async function loadMessages() {
+  const tbody = document.getElementById('msg-tbody');
+  tbody.innerHTML = `<tr><td colspan="3"><div class="loader"><div class="spinner"></div> جاري التحميل...</div></td></tr>`;
+
+  const { data, error } = await supabase
+    .from('messages')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(200);
+
+  if (error) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="3">⚠️ خطأ في الاتصال بـ Supabase</td></tr>`;
+    return;
+  }
+
+  allMessages = data || [];
+  renderTable(allMessages);
+  buildUsersList(allMessages);
+  document.getElementById('msg-count').textContent = allMessages.length;
+}
+
+async function loadStats() {
+  const now = new Date();
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
+
+  const [totalRes, todayRes] = await Promise.all([
+    supabase.from('messages').select('*', { count: 'exact', head: true }),
+    supabase.from('messages').select('*', { count: 'exact', head: true }).gte('created_at', todayStart)
+  ]);
+
+  document.getElementById('stat-total').textContent = totalRes.count ?? '—';
+  document.getElementById('stat-today').textContent  = todayRes.count ?? '—';
+
+  // unique users
+  const { data: users } = await supabase.from('messages').select('username');
+  const unique = new Set((users || []).map(u => u.username));
+  document.getElementById('stat-users').textContent = unique.size;
+
+  // last message
+  const { data: last } = await supabase
+    .from('messages').select('*').order('created_at', { ascending: false }).limit(1);
+  if (last?.[0]) {
+    const t = new Date(last[0].created_at);
+    document.getElementById('stat-last').textContent    = t.toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' });
+    document.getElementById('stat-last-by').textContent = last[0].username;
+  }
+}
+
+function renderTable(msgs) {
+  const tbody = document.getElementById('msg-tbody');
+  if (!msgs.length) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="3">لا توجد رسائل</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = msgs.map(m => {
+    const time = new Date(m.created_at).toLocaleString('ar', {
+      month: 'short', day: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+    return `<tr>
+      <td class="td-user">${esc(m.username)}</td>
+      <td class="td-content">${esc(m.content)}</td>
+      <td class="td-time">${time}</td>
+    </tr>`;
+  }).join('');
+}
+
+function buildUsersList(msgs) {
+  const counts = {};
+  msgs.forEach(m => counts[m.username] = (counts[m.username] || 0) + 1);
+  const sorted = Object.entries(counts).sort((a,b) => b[1]-a[1]).slice(0, 10);
+
+  document.getElementById('users-list').innerHTML = sorted.map(([name, count]) => `
+    <div class="user-item">
+      <div class="user-avatar">${name.substring(0,2).toUpperCase()}</div>
+      <div class="user-name">${esc(name)}</div>
+      <div class="user-count">${count}</div>
+    </div>
+  `).join('');
+}
+
+window.filterMessages = function() {
+  const q = document.getElementById('filter-input').value.toLowerCase();
+  const filtered = allMessages.filter(m =>
+    m.username.toLowerCase().includes(q) || m.content.toLowerCase().includes(q)
+  );
+  renderTable(filtered);
+  document.getElementById('msg-count').textContent = filtered.length;
+};
+
+// ── ريل تايم ──
+function subscribeRealtime() {
+  supabase
+    .channel('dashboard-watch')
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
+      allMessages.unshift(payload.new);
+      window.filterMessages();
+      loadStats();
+    })
+    .subscribe(status => {
+      document.getElementById('status-text').textContent =
+        status === 'SUBSCRIBED' ? 'متصل' : 'جاري الاتصال...';
+    });
+}
+
+function esc(str) {
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── تشغيل ──
+loadAll();
+subscribeRealtime();
+</script>
+</body>
+</html>
